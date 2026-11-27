@@ -414,6 +414,9 @@
                             android:background="@color/page_bg"
                             android:gravity="right|center"
                             android:hint="input"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:clickable="true"
                             android:textAppearance="@style/item_child_value" />
                     </LinearLayout>
 
@@ -443,6 +446,9 @@
                             android:background="@color/page_bg"
                             android:gravity="right|center"
                             android:hint="input"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:clickable="true"
                             android:textAppearance="@style/item_child_value" />
                     </LinearLayout>
 
@@ -471,6 +477,9 @@
                             android:background="@color/page_bg"
                             android:gravity="right|center"
                             android:hint="input"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:clickable="true"
                             android:textAppearance="@style/item_child_value" />
                     </LinearLayout>
 
@@ -491,15 +500,47 @@
                             android:text="@string/preferred_dns"
                             android:textAppearance="@style/item_child_title" />
 
-                        <androidx.appcompat.widget.AppCompatEditText
-                            android:id="@+id/editPreferredDns"
+
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                           android:background="@color/page_bg"
                             android:gravity="right|center"
-                            android:textAppearance="@style/item_child_value"
-                            android:hint="input" />
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:id="@+id/txtPreferredDns"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@color/page_bg"
+                                android:textColor="@color/blue"
+                                android:gravity="center"
+                                android:paddingRight="4dp"
+                                android:visibility="gone"
+                                android:textAppearance="@style/item_child_value"
+                                android:text="@string/reset_dns" />
+
+                            <ImageView
+                                    android:id="@+id/imgresetLoading"
+                                    android:layout_width="24dp"
+                                    android:visibility="gone"
+                                    android:layout_gravity="center"
+                                    android:layout_height="24dp"/>
+
+                            <androidx.appcompat.widget.AppCompatEditText
+                                android:id="@+id/editPreferredDns"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@color/page_bg"
+                                android:gravity="center"
+                                android:focusable="true"
+                                android:focusableInTouchMode="true"
+                                android:clickable="true"
+                                android:textAppearance="@style/item_child_value"
+                                android:hint="input" />
+
+                        </LinearLayout>
+
+                        
                     </LinearLayout>
 
 
@@ -528,6 +569,9 @@
                             android:background="@color/page_bg"
                             android:gravity="right|center"
                             android:hint="input"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:clickable="true"
                             android:textAppearance="@style/item_child_value" />
                     </LinearLayout>
 

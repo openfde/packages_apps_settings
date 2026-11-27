@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus;
 import android.provider.Settings
-
+import android.net.EthernetManager;
 
 class FdeNetworkViewModel(application: Application) : AndroidViewModel(application) {
     private val TAG = "FdeNetworkDashboardFragment"
@@ -25,6 +25,12 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
     var listWifis = MutableLiveData<List<WifiInfo>>()
     var ethernetInfo = MutableLiveData<String>()
     var ethernetList = MutableLiveData<List<String>>()
+    var dnsInfo = MutableLiveData<String>()
+
+
+    companion object {
+        private const val DEFAULT_DNS_SERVER = "8.8.8.8"
+    }
 
     fun setDHCP(context: Context,interfaceName: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -46,6 +52,59 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
             Log.w(TAG,"isWifiEnable "+res)
             withContext(Dispatchers.Main) {
                 wifiSwitch.value = res ;
+            }
+        }
+    }
+
+    fun getDnsServers(context: Context,interfaceName:String){
+         viewModelScope.launch(Dispatchers.IO) {
+            var dnsinfo: String? = null
+            val ethernetManager = context.getSystemService(EthernetManager::class.java)
+            if (ethernetManager == null) {
+                Log.w(TAG, "readDns: EthernetManager is unavailable")
+            }else{
+                val ifaces = ethernetManager.getInterfaceList()
+                if (ifaces.isEmpty()) {
+                    Log.w(TAG, "readDns: no ethernet interface available")
+                }else{
+                    val dns = ethernetManager.getDnsServers(interfaceName)
+                    if (dns != null && dns.isNotEmpty()) {
+                        dnsinfo = dns.joinToString(",")
+                    }
+                    Log.d(TAG, "readDns: interfaceName=$interfaceName, dnsinfo=${dnsinfo}")
+                }
+            }
+
+            withContext(Dispatchers.Main) {
+                dnsInfo.value = dnsinfo ;
+            }
+        }
+    }
+
+    fun setDnsServers(context: Context,preferredDns :String ){
+       viewModelScope.launch(Dispatchers.IO) {
+            val ethernetManager = context.getSystemService(EthernetManager::class.java)
+            if (ethernetManager == null) {
+                Log.w(TAG, "setDnsServers: EthernetManager is unavailable")
+            }else{
+                val ifaces = ethernetManager.getInterfaceList()
+                if (ifaces.isEmpty()) {
+                    Log.w(TAG, "setDnsServers: no ethernet interface available")
+                }else{
+                    for (iface in ifaces) {
+                        if (!preferredDns.isNullOrEmpty()) {
+                           ethernetManager.setDnsServers(iface, listOf(preferredDns))
+                        }else{
+                           ethernetManager.setDnsServers(iface, listOf(DEFAULT_DNS_SERVER)) 
+                        }
+                        Log.w(TAG, "setDnsServers: iface=" + iface + ", dns=" + DEFAULT_DNS_SERVER + ",ethernetInfo "+ethernetInfo.value)
+                       
+                    }
+                }
+            }
+
+            withContext(Dispatchers.Main) {
+                // wifiSwitch.value = dns ;
             }
         }
     }
