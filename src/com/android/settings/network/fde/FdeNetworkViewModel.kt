@@ -28,10 +28,6 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
     var dnsInfo = MutableLiveData<String>()
 
 
-    companion object {
-        private const val DEFAULT_DNS_SERVER = "8.8.8.8"
-    }
-
     fun setDHCP(context: Context,interfaceName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val res = NetApi.setDHCP(context, interfaceName);
@@ -95,7 +91,6 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
                         if (!preferredDns.isNullOrEmpty()) {
                            ethernetManager.setDnsServers(iface, listOf(preferredDns))
                         }else{
-                           ethernetManager.setDnsServers(iface, listOf(DEFAULT_DNS_SERVER)) 
                         }
                         Log.w(TAG, "setDnsServers: iface=" + iface + ", dns=" + DEFAULT_DNS_SERVER + ",ethernetInfo "+ethernetInfo.value)
                        

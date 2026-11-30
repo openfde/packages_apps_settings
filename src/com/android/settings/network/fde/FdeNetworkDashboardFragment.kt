@@ -231,7 +231,6 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
             txtWifi!!.isSelected = false;
             layoutWired?.visibility = View.VISIBLE
             layoutWifi?.visibility = View.GONE
-            viewModel?.setDnsServers(context!!,"8.8.8.8");
         })
 
         txtPreferredDns?.setOnClickListener({
