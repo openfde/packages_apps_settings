@@ -344,10 +344,9 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
        
     }
 
-
    
     /**
-     * 读取以太网接口当前使用的 DNS 地址并打印到日志，随后把 DNS 设置为 8.8.8.8。
+     * 
      * 仅用于验证 EthernetManager#getDnsServers / #setDnsServers，不涉及任何 UI。
      */
     fun logAndSetEthernetDns(){
