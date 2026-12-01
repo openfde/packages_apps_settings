@@ -15700,6 +15700,7 @@
     <string name="show_recommend">"Recommend"</string>
     <string name="show_bigger">"Bigger"</string>
     <string name="show_big">"Big"</string>
-
+    <string name="reset_dns">"Reset"</string>
+    <string name="fde_has_connect_error">"DNS has not taken effect yet. Please click Reset DNS."</string>
     
 </resources>

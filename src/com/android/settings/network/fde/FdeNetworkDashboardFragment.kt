@@ -49,6 +49,10 @@ import android.provider.Settings
 import android.widget.Toast;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.net.EthernetManager;
+import android.view.MotionEvent;
+import androidx.core.content.ContextCompat;
+
 // import android.net.INetd;
 
 
@@ -60,6 +64,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
 
     private lateinit var viewModel: FdeNetworkViewModel
 
+
     lateinit var  job: Job;
     var wifiStatus : Int = 0 ;
     var wifiSwitch : Int = 0 ;
@@ -70,10 +75,12 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
     var txtSavedNoData: TextView? = null
     var txtOtherNoData: TextView? = null
     var txtWiredStatus: TextView? = null
+    var txtPreferredDns: TextView? = null
     var layoutSavedTitle: LinearLayout? = null
     var layoutOtherTitle: LinearLayout? = null
     var imgSavedLoading: ImageView? = null
     var imgOtherLoading: ImageView? = null
+    var imgresetLoading: ImageView? = null
 
     var cardSaved: CardView? = null
     var cardOther: CardView? = null
@@ -107,6 +114,8 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
 
     var animationConnectDrawable: AnimationDrawable? = null
     var animationScanDrawable: AnimationDrawable? = null
+    var animationResetDrawable: AnimationDrawable? = null
+    var dnsPre :String? =null;
 
 
     var spinnerItems  = listOf("");
@@ -140,10 +149,12 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         txtWiredStatus = rootView.findViewById(R.id.txtWiredStatus)
         txtOtherNoData = rootView.findViewById(R.id.txtOtherNoData)
         txtAddWifi =  rootView.findViewById(R.id.txtAddWifi)
+        txtPreferredDns = rootView.findViewById(R.id.txtPreferredDns);
         layoutOtherTitle =  rootView.findViewById(R.id.layoutOtherTitle)
         layoutSavedTitle =  rootView.findViewById(R.id.layoutSavedTitle)
         imgSavedLoading =  rootView.findViewById(R.id.imgSavedLoading)
         imgOtherLoading =  rootView.findViewById(R.id.imgOtherLoading)
+        imgresetLoading  =  rootView.findViewById(R.id.imgresetLoading)
 
         cardSaved =  rootView.findViewById(R.id.cardSaved)
         cardOther =  rootView.findViewById(R.id.cardOther)
@@ -181,9 +192,10 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
 
         imgSavedLoading?.setBackgroundResource(R.drawable.frame_animation)
         imgOtherLoading?.setBackgroundResource(R.drawable.frame_animation)
+        imgresetLoading?.setBackgroundResource(R.drawable.frame_animation)
         animationConnectDrawable = imgSavedLoading!!.background as AnimationDrawable
         animationScanDrawable = imgOtherLoading!!.background as AnimationDrawable
-      
+        animationResetDrawable = imgresetLoading!!.background as AnimationDrawable
         context?.let {
             recyclerViewSaved?.layoutManager = LinearLayoutManager(it);
             recyclerViewOther?.layoutManager = LinearLayoutManager(it);
@@ -199,6 +211,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         viewModel.isWifiEnable(context!!);
         viewModel.getWiredData(context!!);
     }
+    
 
     fun initListen(){
         listenWifiData();
@@ -218,6 +231,12 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
             txtWifi!!.isSelected = false;
             layoutWired?.visibility = View.VISIBLE
             layoutWifi?.visibility = View.GONE
+        })
+
+        txtPreferredDns?.setOnClickListener({
+            startResetAnimation();
+            viewModel?.setDnsServers(context!!,editPreferredDns?.text.toString().trim());
+            logAndSetEthernetDns()
         })
 
         txtAddWifi?.setOnClickListener({
@@ -321,6 +340,19 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
                 viewModel.enableWifi(context!!,0)
             }
         }
+
+       
+    }
+
+
+   
+    /**
+     * 读取以太网接口当前使用的 DNS 地址并打印到日志，随后把 DNS 设置为 8.8.8.8。
+     * 仅用于验证 EthernetManager#getDnsServers / #setDnsServers，不涉及任何 UI。
+     */
+    fun logAndSetEthernetDns(){
+        viewModel.getDnsServers(context!!,spinnerConfigInterface?.selectedItem.toString())
+       
     }
 
     fun startScanAnimation(){
@@ -334,6 +366,18 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
     fun stopScanAnimation(){
         imgOtherLoading?.visibility = View.INVISIBLE
         animationScanDrawable!!.stop()
+    }
+
+    fun startResetAnimation(){
+        imgresetLoading?.visibility = View.VISIBLE
+        if(!animationResetDrawable!!.isRunning()){
+            animationResetDrawable!!.start()
+        }    
+    }
+
+    fun stopResetAnimation(){
+        imgresetLoading?.visibility = View.GONE
+        animationResetDrawable!!.stop()
     }
 
     fun startConnectAnimation(){
@@ -540,6 +584,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
             }
             // 设置适配器
             spinnerConfigInterface?.adapter = adapter
+            logAndSetEthernetDns()
         })
 
         val items = resources.getStringArray(R.array.spinner_ip).toList()
@@ -553,6 +598,42 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         }
 
         spinnerIpSettings?.adapter = adapter
+
+        viewModel.dnsInfo.observe(this,Observer { dnsInfo ->
+            Log.d(TAG,"11111 dnsInfo "+dnsInfo)
+            stopResetAnimation();
+            if (dnsInfo == null ||  dnsInfo.isEmpty() ) {
+                // editPreferredDns?.visibility = View.GONE
+                txtPreferredDns?.visibility = View.VISIBLE
+                editPreferredDns?.setTextColor(R.color.summary_text)
+                txtPreferredDns?.isEnabled = true
+                txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
+            }else{
+                // editPreferredDns?.visibility = View.VISIBLE
+                txtPreferredDns?.visibility = View.GONE
+                editPreferredDns?.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.title_text)
+                )
+                txtPreferredDns?.isEnabled = false ;
+                editPreferredDns?.setText(dnsInfo);
+                txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0)
+            }
+        })
+
+        txtWiredStatus?.setOnHoverListener { view, event ->
+            when (event.action) {
+                MotionEvent.ACTION_HOVER_ENTER -> {
+                    val hasRightDrawable = txtWiredStatus?.compoundDrawables?.get(2) != null
+                    if (hasRightDrawable) {
+                        view.tooltipText = getString(R.string.fde_has_connect_error) 
+                    }
+                }
+                MotionEvent.ACTION_HOVER_EXIT -> {
+                    view.tooltipText = null
+                }
+            }
+            false
+        }
     }
 
     fun enableWiredView(enable :Boolean){
