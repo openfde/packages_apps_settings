@@ -92,7 +92,7 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
                            ethernetManager.setDnsServers(iface, listOf(preferredDns))
                         }else{
                         }
-                        Log.w(TAG, "setDnsServers: iface=" + iface + ", dns=" + DEFAULT_DNS_SERVER + ",ethernetInfo "+ethernetInfo.value)
+                        Log.w(TAG, "setDnsServers: iface=" + iface + ", dns="  + ",ethernetInfo "+ethernetInfo.value)
                        
                     }
                 }
