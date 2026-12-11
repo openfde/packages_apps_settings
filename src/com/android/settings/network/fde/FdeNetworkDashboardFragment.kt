@@ -52,8 +52,17 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.EthernetManager;
 import android.view.MotionEvent;
 import androidx.core.content.ContextCompat;
-
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 // import android.net.INetd;
+import android.database.ContentObserver;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 
 
 class FdeNetworkDashboardFragment : InstrumentedFragment() {
@@ -116,6 +125,8 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
     var animationScanDrawable: AnimationDrawable? = null
     var animationResetDrawable: AnimationDrawable? = null
     var dnsPre :String? =null;
+    var networkInfo :String? = null;
+    private var mHandler : Handler = Handler(Looper.getMainLooper())
 
 
     var spinnerItems  = listOf("");
@@ -216,6 +227,12 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
     fun initListen(){
         listenWifiData();
         listenWiredData();
+
+        context?.contentResolver?.registerContentObserver(
+           Settings.System.getUriFor("DnsAddress"),
+           false,mDnsAddressContentObserver
+       )
+
     }
 
     fun initEvent(){
@@ -300,6 +317,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
             return regex.matches(ip)
         }  
 
+    
 
         btnSave?.setOnClickListener({
             if(spinnerIpSettings?.selectedItemId?.toInt() == 0){
@@ -344,15 +362,40 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
        
     }
 
+    private val mDnsAddressContentObserver: ContentObserver = object : ContentObserver(mHandler) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            try {
+                val DnsAddress: String = Settings.System.getString(
+                    context?.getContentResolver(),
+                    "DnsAddress")
+                
+                txtPreferredDns?.visibility = View.GONE
+                editPreferredDns?.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.title_text)
+                )
+                txtPreferredDns?.isEnabled = false ;
+                txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0)
+                
+            }catch (e: Exception){
+                e.printStackTrace()
+            }
+        }
+    }
    
     /**
      * 
      * 仅用于验证 EthernetManager#getDnsServers / #setDnsServers，不涉及任何 UI。
      */
     fun logAndSetEthernetDns(){
-        viewModel.getDnsServers(context!!,spinnerConfigInterface?.selectedItem.toString())
-       
+        networkInfo = getActiveNetworkInfo(context!!);
+        Log.d(TAG,"11111 getActiveNetworkInfo  "+networkInfo);
+        if(networkInfo.isNullOrEmpty()){
+              txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
+        }else{
+            viewModel.getDnsServers(context!!,spinnerConfigInterface?.selectedItem.toString())
+        }
     }
+
 
     fun startScanAnimation(){
         imgOtherLoading?.visibility = View.VISIBLE
@@ -506,6 +549,17 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
 
     }
 
+    fun getActiveNetworkInfo(context: Context): String? {
+        val cm = context.getSystemService(
+            Context.CONNECTIVITY_SERVICE
+        ) as ConnectivityManager
+        // 获取当前默认网络
+        val network = cm.activeNetwork ?: return null
+        // 获取网络属性
+        val lp = cm.getLinkProperties(network) ?: return null
+        // 获取接口名称
+        return lp.interfaceName
+    }
 
     fun listenWiredData(){
         viewModel.ethernetInfo.observe(this,Observer { ipconfigs ->
@@ -624,7 +678,11 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
                 MotionEvent.ACTION_HOVER_ENTER -> {
                     val hasRightDrawable = txtWiredStatus?.compoundDrawables?.get(2) != null
                     if (hasRightDrawable) {
-                        view.tooltipText = getString(R.string.fde_has_connect_error) 
+                        if(networkInfo.isNullOrEmpty()){
+                            view.tooltipText = getString(R.string.fde_net_connect_error)
+                        }else{
+                            view.tooltipText = getString(R.string.fde_dns_connect_error) 
+                        }
                     }
                 }
                 MotionEvent.ACTION_HOVER_EXIT -> {
@@ -701,6 +759,13 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        mDnsAddressContentObserver?.let {
+            try {
+                context?.contentResolver?.unregisterContentObserver(it)
+            } catch (e: Exception) {
+                Log.w(TAG, "unregisterContentObserver failed: ${e.message}")
+            }
+        }
         EventBus.getDefault().unregister(this);
         stopConnectAnimation()
     }

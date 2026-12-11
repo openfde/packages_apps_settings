@@ -15701,6 +15701,7 @@
     <string name="show_bigger">"Bigger"</string>
     <string name="show_big">"Big"</string>
     <string name="reset_dns">"Reset"</string>
-    <string name="fde_has_connect_error">"DNS has not taken effect yet. Please click Reset DNS."</string>
+    <string name="fde_dns_connect_error">"DNS has not taken effect yet. Please click Reset DNS."</string>
+    <string name="fde_net_connect_error">"Network setup failed, please click the OK button."</string>
     
 </resources>
