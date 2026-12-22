@@ -653,23 +653,33 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         spinnerIpSettings?.adapter = adapter
 
         viewModel.dnsInfo.observe(this,Observer { dnsInfo ->
-            Log.d(TAG,"11111 dnsInfo "+dnsInfo)
+            val pDns = editPreferredDns?.text?.toString()?.trim()
+            val aDns = editAlternativeDns?.text?.toString()?.trim()
+            Log.d(TAG, "11111 dnsInfo=$dnsInfo, pDns=$pDns, aDns=$aDns")
+            
             stopResetAnimation();
-            if (dnsInfo == null ||  dnsInfo.isEmpty() ) {
+            if (dnsInfo == null ||  dnsInfo.isEmpty()  ) {
                 // editPreferredDns?.visibility = View.GONE
                 txtPreferredDns?.visibility = View.VISIBLE
                 editPreferredDns?.setTextColor(R.color.summary_text)
                 txtPreferredDns?.isEnabled = true
                 txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
             }else{
-                // editPreferredDns?.visibility = View.VISIBLE
-                txtPreferredDns?.visibility = View.GONE
-                editPreferredDns?.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.title_text)
-                )
-                txtPreferredDns?.isEnabled = false ;
-                editPreferredDns?.setText(dnsInfo);
-                txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0)
+                if (pDns.isNullOrBlank() || (!pDns.isNullOrBlank() && pDns?.contains(dnsInfo) == true) || (!aDns.isNullOrBlank() && aDns?.contains(dnsInfo) == true)) {
+                    txtPreferredDns?.visibility = View.GONE
+                    editPreferredDns?.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.title_text)
+                    )
+                    txtPreferredDns?.isEnabled = false ;
+                    // editPreferredDns?.setText(dnsInfo);
+                    txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0)
+                }else{
+                    txtPreferredDns?.visibility = View.VISIBLE
+                    editPreferredDns?.setTextColor(R.color.summary_text)
+                    txtPreferredDns?.isEnabled = true
+                    txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
+                }
+        
             }
         })
 
