@@ -665,9 +665,9 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
                 val ipAddress = editIpAddress?.text.toString().trim();
                 Log.d(TAG, "11111 ipAddress=$ipAddress")
                 if(ipAddress.isNullOrEmpty()){
-                    showLimit();
-                }else{
                     hideLimit();
+                }else{
+                    showLimit();
                 }
             }else{
                 if(dnsInfo.contains(",")){
