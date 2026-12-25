@@ -388,9 +388,9 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
      */
     fun logAndSetEthernetDns(){
         networkInfo = getActiveNetworkInfo(context!!);
-        Log.d(TAG,"11111 getActiveNetworkInfo  "+networkInfo);
+        Log.d(TAG,"11111 getActiveNetworkInfo  "+networkInfo );
         if(networkInfo.isNullOrEmpty()){
-              txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
+            txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
         }else{
             viewModel.getDnsServers(context!!,spinnerConfigInterface?.selectedItem.toString())
         }
@@ -481,7 +481,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         viewModel.wifiStatus.observe(this,Observer { result ->
             // 更新UI界面
             wifiStatus = result
-            Log.w(TAG,"11111 wifiStatus "+wifiStatus)
+            Log.d(TAG,"11111 wifiStatus "+wifiStatus)
             when(result){
                 WifiStatus.CONNECTING.status -> { 
                     startConnectAnimation()
@@ -501,7 +501,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         // })
 
         viewModel.listWifis.observe(this,Observer { result ->
-            Log.w(TAG,"11111 listWifis "+wifiStatus)
+            Log.d(TAG,"11111 listWifis "+wifiStatus)
             listSaved?.clear();
             listOther?.clear();
 
@@ -564,7 +564,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
     fun listenWiredData(){
         viewModel.ethernetInfo.observe(this,Observer { ipconfigs ->
             // 更新UI界面
-            Log.w(TAG,"11111 ethernetInfo "+ipconfigs)
+            Log.d(TAG,"11111 ethernetInfo "+ipconfigs)
             try{
                 //code -1 error   ;  0 not get ip config ,status ; 1 get ip config     method   ;;; 
                 val gson = Gson()
@@ -613,8 +613,11 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
                             editPreferredDns?.setText(arrDns?.get(0)?: "");
                             editAlternativeDns?.setText("")
                         }else{
-                            editPreferredDns?.setText(arrDns?.get(0)?: "");
-                            editAlternativeDns?.setText(arrDns?.get(1) ?: "")
+                            val dns1 = arrDns?.get(0) ?: "";
+                            val dns2 = arrDns?.get(1) ?: "";
+                            Log.d(TAG,"11111 dns1 "+dns1+",dns2 "+dns2)
+                            editPreferredDns?.setText(dns1);
+                            editAlternativeDns?.setText(dns2)
                         }
                         
                     }
@@ -631,7 +634,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         })
 
         viewModel.ethernetList.observe(this,Observer { result ->
-            Log.w(TAG,"11111 ethernetList "+result)
+            Log.d(TAG,"11111 ethernetList "+result)
             val adapter = ArrayAdapter(context!!, R.layout.spinner_item_selected, result).apply {
                 setDropDownViewResource(R.layout.spinner_item_dropdown)
             }
@@ -659,27 +662,31 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
             
             stopResetAnimation();
             if (dnsInfo == null ||  dnsInfo.isEmpty()  ) {
-                // editPreferredDns?.visibility = View.GONE
-                txtPreferredDns?.visibility = View.VISIBLE
-                editPreferredDns?.setTextColor(R.color.summary_text)
-                txtPreferredDns?.isEnabled = true
-                txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
-            }else{
-                if (pDns.isNullOrBlank() || (!pDns.isNullOrBlank() && pDns?.contains(dnsInfo) == true) || (!aDns.isNullOrBlank() && aDns?.contains(dnsInfo) == true)) {
-                    txtPreferredDns?.visibility = View.GONE
-                    editPreferredDns?.setTextColor(
-                        ContextCompat.getColor(requireContext(), R.color.title_text)
-                    )
-                    txtPreferredDns?.isEnabled = false ;
-                    // editPreferredDns?.setText(dnsInfo);
-                    txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0)
+                val ipAddress = editIpAddress?.text.toString().trim();
+                Log.d(TAG, "11111 ipAddress=$ipAddress")
+                if(ipAddress.isNullOrEmpty()){
+                    hideLimit();
                 }else{
-                    txtPreferredDns?.visibility = View.VISIBLE
-                    editPreferredDns?.setTextColor(R.color.summary_text)
-                    txtPreferredDns?.isEnabled = true
-                    txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
+                    showLimit();
                 }
-        
+            }else{
+                if(dnsInfo.contains(",")){
+                    val dnsArray = dnsInfo.split(",");
+                    val dns1 = dnsArray.getOrNull(0) ?: "";
+                    val dns2 = dnsArray.getOrNull(1) ?: "";
+                    if((dns1.isNotEmpty() && dns1.equals(pDns))  || (dns2.isNotEmpty() && dns2.equals(pDns) ) 
+                    || (dns1.isNotEmpty() && dns1.equals(aDns))  || (dns2.isNotEmpty() && dns2.equals(aDns) )){
+                        hideLimit();
+                    }else{
+                        showLimit();
+                    }
+                }else{
+                    if (pDns.isNullOrBlank() || (!pDns.isNullOrBlank() && pDns?.contains(dnsInfo) == true) || (!aDns.isNullOrBlank() && aDns?.contains(dnsInfo) == true)) {
+                        hideLimit();
+                    }else{
+                        showLimit();
+                    }
+                }
             }
         })
 
@@ -703,6 +710,25 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
         }
     }
 
+    fun showLimit(){
+        txtPreferredDns?.visibility = View.VISIBLE
+        editPreferredDns?.setTextColor(
+            ContextCompat.getColor(requireContext(), R.color.summary_text)
+        )
+        txtPreferredDns?.isEnabled = true
+        txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_net_error,0 )
+    }
+
+    fun hideLimit(){
+        txtPreferredDns?.visibility = View.GONE
+        editPreferredDns?.setTextColor(
+            ContextCompat.getColor(requireContext(), R.color.title_text)
+        )
+        txtPreferredDns?.isEnabled = false ;
+        // editPreferredDns?.setText(dnsInfo);
+        txtWiredStatus?.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0)
+    }
+
     fun enableWiredView(enable :Boolean){
         editIpAddress?.isEnabled = enable
         editDefaultGateway?.isEnabled = enable
@@ -716,7 +742,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
     fun onMessageEvent(event: MessageEvent) {
         val method = event?.method;
         val message = event?.message ;
-        Log.w(TAG,"1 onMessageEvent  method "+method+", message: "+message);
+        Log.d(TAG,"1 onMessageEvent  method "+method+", message: "+message);
         if("WIFI_STATE_CHANGED_ACTION".equals(method)){
             //   viewModel.enableWifi(context!!, if ("1" == message) 1 else 0)
         }else{
@@ -773,7 +799,7 @@ class FdeNetworkDashboardFragment : InstrumentedFragment() {
             try {
                 context?.contentResolver?.unregisterContentObserver(it)
             } catch (e: Exception) {
-                Log.w(TAG, "unregisterContentObserver failed: ${e.message}")
+                Log.d(TAG, "unregisterContentObserver failed: ${e.message}")
             }
         }
         EventBus.getDefault().unregister(this);
