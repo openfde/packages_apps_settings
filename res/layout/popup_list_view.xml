@@ -26,7 +26,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginVertical="32dp"
-        app:cardBackgroundColor="#4d000000"
+        app:cardBackgroundColor="@color/fde_compatible_card_bg"
         app:cardCornerRadius="8dp"
         app:cardElevation="6dp"
         android:gravity="center|right"
@@ -40,9 +40,9 @@
             android:paddingHorizontal="16dp"
             android:layout_gravity="center|right"
             android:gravity="center|right"
-            android:background="@color/white"
+            android:background="@color/page_bg"
             android:textSize="14sp"
-            android:textColor="#fa000000" />
+            android:textColor="@color/title_text" />
 
     </androidx.cardview.widget.CardView>
 

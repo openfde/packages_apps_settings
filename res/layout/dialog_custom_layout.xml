@@ -27,7 +27,7 @@
         android:layout_marginHorizontal="24dp"
         android:layout_marginTop="28dp"
         android:text=""
-        android:textColor="@color/app_black_light"
+        android:textColor="@color/title_text"
         android:textSize="@dimen/fde_medium_text" />
 
 
@@ -42,7 +42,7 @@
             android:id="@+id/editText"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#0d000000"
+            android:background="@color/fde_compatible_divider"
             android:completionHint=""
             android:paddingHorizontal="8dp"
             android:hint="@string/fde_input_hint"
@@ -63,11 +63,11 @@
             android:layout_height="32dp"
             android:layout_marginRight="12dp"
             android:layout_toLeftOf="@id/txtConfirm"
-            android:background="#0f000000"
+            android:background="@color/fde_compatible_pressed"
             android:gravity="center"
             android:textSize="@dimen/fde_light_text"
             android:text="@string/fde_btn_cancel"
-            android:textColor="#d9000000" />
+            android:textColor="@color/title_text" />
 
 
         <Button

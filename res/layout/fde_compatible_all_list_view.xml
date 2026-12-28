@@ -29,7 +29,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="32dp"
-        app:cardBackgroundColor="#4d000000"
+        app:cardBackgroundColor="@color/fde_compatible_card_bg"
         app:cardCornerRadius="8dp"
         app:cardElevation="6dp"
         app:cardUseCompatPadding="true"
@@ -39,7 +39,7 @@
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/white" />
+            android:background="@color/page_bg" />
 
     </androidx.cardview.widget.CardView>
 

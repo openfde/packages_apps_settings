@@ -82,6 +82,7 @@ abstract class BaseTextReadingScreen(val isUiOnly: Boolean) : PreferenceScreenMi
                     +fontSizePreference
                     +displaySizePreference
                     +DockBarHeightPreference(context, isUiOnly)
+                    +ScreenResolutionPreference()
                 }
             +PreferenceCategory(
                 key = "text_style",
