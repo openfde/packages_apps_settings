@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus;
 import android.provider.Settings
-import android.net.EthernetManager;
 
 class FdeNetworkViewModel(application: Application) : AndroidViewModel(application) {
     private val TAG = "FdeNetworkDashboardFragment"
@@ -55,20 +54,14 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
     fun getDnsServers(context: Context,interfaceName:String){
          viewModelScope.launch(Dispatchers.IO) {
             var dnsinfo: String? = null
-            val ethernetManager = context.getSystemService(EthernetManager::class.java)
-            if (ethernetManager == null) {
-                Log.w(TAG, "readDns: EthernetManager is unavailable")
-            }else{
-                val ifaces = ethernetManager.getInterfaceList()
-                if (ifaces.isEmpty()) {
-                    Log.w(TAG, "readDns: no ethernet interface available")
-                }else{
-                    val dns = ethernetManager.getDnsServers(interfaceName)
-                    if (dns != null && dns.isNotEmpty()) {
-                        dnsinfo = dns.joinToString(",")
-                    }
-                    Log.d(TAG, "readDns: interfaceName=$interfaceName, dnsinfo=${dnsinfo}")
+            try {
+                val dns = Net.getInstance(context).getDns(interfaceName)
+                if (dns != null && dns.isNotEmpty()) {
+                    dnsinfo = dns
                 }
+                Log.d(TAG, "readDns: interfaceName=$interfaceName, dnsinfo=${dnsinfo}")
+            } catch (e: Exception) {
+                Log.w(TAG, "readDns: failed for interfaceName=$interfaceName", e)
             }
 
             withContext(Dispatchers.Main) {
@@ -79,23 +72,14 @@ class FdeNetworkViewModel(application: Application) : AndroidViewModel(applicati
 
     fun setDnsServers(context: Context,preferredDns :String ){
        viewModelScope.launch(Dispatchers.IO) {
-            val ethernetManager = context.getSystemService(EthernetManager::class.java)
-            if (ethernetManager == null) {
-                Log.w(TAG, "setDnsServers: EthernetManager is unavailable")
-            }else{
-                val ifaces = ethernetManager.getInterfaceList()
-                if (ifaces.isEmpty()) {
-                    Log.w(TAG, "setDnsServers: no ethernet interface available")
-                }else{
-                    for (iface in ifaces) {
-                        if (!preferredDns.isNullOrEmpty()) {
-                           ethernetManager.setDnsServers(iface, listOf(preferredDns))
-                        }else{
-                        }
-                        Log.w(TAG, "setDnsServers: iface=" + iface + ", dns="  + ",ethernetInfo "+ethernetInfo.value)
-                       
-                    }
+            try {
+                if (!preferredDns.isNullOrEmpty()) {
+                    Settings.System.putString(
+                        context.contentResolver, "DnsAddress", preferredDns.trim())
                 }
+                Log.w(TAG, "setDnsServers: preferredDns=$preferredDns")
+            } catch (e: Exception) {
+                Log.w(TAG, "setDnsServers: failed for preferredDns=$preferredDns", e)
             }
 
             withContext(Dispatchers.Main) {
